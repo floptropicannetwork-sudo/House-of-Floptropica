@@ -1,0 +1,117 @@
+{
+  "topCutoff": 9,
+  "candidates": [
+    {
+      "id": "c0",
+      "name": "Lily Vogue",
+      "region": "New Bahamas"
+    },
+    {
+      "id": "c1",
+      "name": "Reneini Rodriguez",
+      "region": "Potaxiene"
+    },
+    {
+      "id": "c2",
+      "name": "Choerry Choivussy",
+      "region": "C.V.M"
+    },
+    {
+      "id": "c3",
+      "name": "Rayaja Coochiecat",
+      "region": "CupcakKia"
+    },
+    {
+      "id": "c4",
+      "name": "Prince Dikkinia",
+      "region": "Floptopia"
+    },
+    {
+      "id": "c5",
+      "name": "Marky Schweighart",
+      "region": "New Barbados"
+    },
+    {
+      "id": "c6",
+      "name": "Jonacum Bailey",
+      "region": "Arania"
+    },
+    {
+      "id": "c7",
+      "name": "Amy Sosa",
+      "region": "Potaxiene"
+    },
+    {
+      "id": "c8",
+      "name": "Philip Hamilton",
+      "region": "Floptokia"
+    },
+    {
+      "id": "c9",
+      "name": "Milly CupcakKe",
+      "region": "CupcakKia"
+    },
+    {
+      "id": "c10",
+      "name": "Katniss Everclit",
+      "region": "Jiafeia"
+    },
+    {
+      "id": "c11",
+      "name": "Toni Fowler",
+      "region": "CupcakKia"
+    },
+    {
+      "id": "c12",
+      "name": "Yannah Lopez",
+      "region": "Summeria"
+    },
+    {
+      "id": "c13",
+      "name": "Lovely Peaches",
+      "region": "New Barbados"
+    },
+    {
+      "id": "c14",
+      "name": "Queen Deborah",
+      "region": "Jiafeia"
+    },
+    {
+      "id": "c15",
+      "name": "Elders Kingdom",
+      "region": "CupcakKia"
+    },
+    {
+      "id": "c16",
+      "name": "Angel La Ginia",
+      "region": "New Barbados"
+    },
+    {
+      "id": "c17",
+      "name": "Gilbert Beilschmidt",
+      "region": "Jiafeia"
+    }
+  ],
+  "judges": [
+    {
+      "id": "judge1",
+      "name": "Possilicka Boojainese",
+      "hash": "e674b0cf70458f099422899d107eafd768ee1f5fd3cf684832f8b7a5a31a26e9"
+    },
+    {
+      "id": "judge2",
+      "name": "Misohorny Feiana",
+      "hash": "3b277625284362a23590aada14399c833432047f18dbc6400ea7aba61566361a"
+    },
+    {
+      "id": "judge3",
+      "name": "Dill Dough",
+      "hash": "c272123f21e8ec41b3862bcbda21a29c7c7c72b0ade0dcf01787deab40f16244"
+    },
+    {
+      "id": "judge4",
+      "name": "Galena",
+      "hash": "939ed9835087b85f7274574a0628a0941600fccc85ac567284e2e0966a461ab5"
+    }
+  ]
+}

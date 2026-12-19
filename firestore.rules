@@ -1,0 +1,218 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Helper Functions ----
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidJudgeId(id) {
+      return isValidId(id) && id in ['judge1', 'judge2', 'judge3', 'judge4'];
+    }
+
+    function isMatchingJudgeIdentity(judgeId, judgeName) {
+      return judgeName is string && judgeName.size() >= 1 && judgeName.size() <= 60 && (
+        (judgeId == 'judge1' && judgeName == 'Possilicka Boojainese') ||
+        (judgeId == 'judge2' && judgeName == 'Misohorny Feiana') ||
+        (judgeId == 'judge3' && judgeName == 'Dill Dough') ||
+        (judgeId == 'judge4' && judgeName == 'Galena')
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidScoreEntry(scores, key) {
+      return !(key in scores) || (
+        scores[key] is number &&
+        scores[key] >= 0 &&
+        scores[key] <= 100
+      );
+    }
+
+    function isValidCandidateScoreMap(scores) {
+      return scores is map &&
+        scores.size() <= 18 &&
+        scores.keys().hasOnly([
+          'c0', 'c1', 'c2', 'c3', 'c4', 'c5',
+          'c6', 'c7', 'c8', 'c9', 'c10', 'c11',
+          'c12', 'c13', 'c14', 'c15', 'c16', 'c17'
+        ]) &&
+        isValidScoreEntry(scores, 'c0') &&
+        isValidScoreEntry(scores, 'c1') &&
+        isValidScoreEntry(scores, 'c2') &&
+        isValidScoreEntry(scores, 'c3') &&
+        isValidScoreEntry(scores, 'c4') &&
+        isValidScoreEntry(scores, 'c5') &&
+        isValidScoreEntry(scores, 'c6') &&
+        isValidScoreEntry(scores, 'c7') &&
+        isValidScoreEntry(scores, 'c8') &&
+        isValidScoreEntry(scores, 'c9') &&
+        isValidScoreEntry(scores, 'c10') &&
+        isValidScoreEntry(scores, 'c11') &&
+        isValidScoreEntry(scores, 'c12') &&
+        isValidScoreEntry(scores, 'c13') &&
+        isValidScoreEntry(scores, 'c14') &&
+        isValidScoreEntry(scores, 'c15') &&
+        isValidScoreEntry(scores, 'c16') &&
+        isValidScoreEntry(scores, 'c17');
+    }
+
+    // ---- Validation Blueprints ----
+
+    function isValidOrganizerConfig(data) {
+      return data.keys().hasAll([
+          'salt', 'verifier', 'publicKeySpki', 'wrappedPrivateKey', 'wrapIv', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'salt', 'verifier', 'publicKeySpki', 'wrappedPrivateKey', 'wrapIv', 'createdAt'
+        ]) &&
+        data.salt is string && data.salt.size() >= 16 && data.salt.size() <= 64 &&
+        data.verifier is string && data.verifier.size() >= 40 && data.verifier.size() <= 128 &&
+        data.publicKeySpki is string && data.publicKeySpki.size() >= 200 && data.publicKeySpki.size() <= 2000 &&
+        data.wrappedPrivateKey is string && data.wrappedPrivateKey.size() >= 500 && data.wrappedPrivateKey.size() <= 6000 &&
+        data.wrapIv is string && data.wrapIv.size() >= 12 && data.wrapIv.size() <= 64 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSettingsState(data) {
+      return data.keys().hasAll(['revealed', 'judgedCount', 'updatedAt']) &&
+        data.keys().hasOnly(['revealed', 'judgedCount', 'updatedAt']) &&
+        data.revealed is bool &&
+        data.judgedCount is int &&
+        data.judgedCount >= 0 &&
+        data.judgedCount <= 4 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStandingsPublic(data) {
+      return data.keys().hasAll(['revealed', 'judgedCount', 'averages', 'updatedAt']) &&
+        data.keys().hasOnly(['revealed', 'judgedCount', 'averages', 'updatedAt']) &&
+        data.revealed is bool &&
+        data.judgedCount is int &&
+        data.judgedCount >= 0 &&
+        data.judgedCount <= 4 &&
+        isValidCandidateScoreMap(data.averages) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEncryptedBallot(data, judgeId) {
+      return data.keys().hasAll([
+          'judgeId',
+          'judgeName',
+          'judgeCipher',
+          'judgeIv',
+          'judgeSalt',
+          'organizerCipher',
+          'organizerIv',
+          'organizerWrappedKey',
+          'submittedCount',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'judgeId',
+          'judgeName',
+          'judgeCipher',
+          'judgeIv',
+          'judgeSalt',
+          'organizerCipher',
+          'organizerIv',
+          'organizerWrappedKey',
+          'submittedCount',
+          'updatedAt'
+        ]) &&
+        data.judgeId is string &&
+        data.judgeId == judgeId &&
+        isMatchingJudgeIdentity(judgeId, data.judgeName) &&
+        data.judgeCipher is string && data.judgeCipher.size() <= 8192 &&
+        data.judgeIv is string && data.judgeIv.size() <= 64 &&
+        data.judgeSalt is string && data.judgeSalt.size() <= 64 &&
+        (data.submittedCount == 0 || (data.judgeCipher.size() >= 1 && data.judgeIv.size() >= 12 && data.judgeSalt.size() >= 16)) &&
+        data.organizerCipher is string && data.organizerCipher.size() >= 1 && data.organizerCipher.size() <= 8192 &&
+        data.organizerIv is string && data.organizerIv.size() >= 12 && data.organizerIv.size() <= 64 &&
+        data.organizerWrappedKey is string && data.organizerWrappedKey.size() >= 100 && data.organizerWrappedKey.size() <= 1024 &&
+        data.submittedCount is int &&
+        data.submittedCount >= 0 &&
+        data.submittedCount <= 18 &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+
+    // One-time immutable organizer configuration (salted verifier + wrapped RSA keypair)
+    match /organizer/{docId} {
+      allow get: if docId == 'config';
+      allow list: if false;
+      allow create: if docId == 'config' &&
+        isValidOrganizerConfig(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /settings/{docId} {
+      allow get: if docId == 'state';
+      allow list: if false;
+      allow create: if docId == 'state' &&
+        isValidSettingsState(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if docId == 'state' &&
+        isValidSettingsState(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['revealed', 'judgedCount', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /standings/{docId} {
+      allow get: if docId == 'public' &&
+        exists(/databases/$(database)/documents/settings/state) &&
+        get(/databases/$(database)/documents/settings/state).data.revealed == true;
+      allow list: if false;
+      allow create: if docId == 'public' &&
+        isValidStandingsPublic(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if docId == 'public' &&
+        isValidStandingsPublic(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['revealed', 'judgedCount', 'averages', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Encrypted ballot envelopes keyed by judge1..judge4 (no plaintext scores stored)
+    match /scores/{judgeId} {
+      allow get: if isValidJudgeId(judgeId);
+      allow list: if false;
+      allow create: if isValidJudgeId(judgeId) &&
+        isValidEncryptedBallot(incoming(), judgeId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidJudgeId(judgeId) &&
+        isValidEncryptedBallot(incoming(), judgeId) &&
+        incoming().judgeId == existing().judgeId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'judgeName',
+          'judgeCipher',
+          'judgeIv',
+          'judgeSalt',
+          'organizerCipher',
+          'organizerIv',
+          'organizerWrappedKey',
+          'submittedCount',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

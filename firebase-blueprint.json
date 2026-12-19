@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "OrganizerConfig": {
+      "title": "Organizer Config",
+      "description": "Immutable one-time organizer setup storing a salted PBKDF2 password verifier, RSA-OAEP public key, and password-wrapped private key.",
+      "type": "object",
+      "properties": {
+        "salt": { "type": "string", "minLength": 16, "maxLength": 64 },
+        "verifier": { "type": "string", "minLength": 40, "maxLength": 128 },
+        "publicKeySpki": { "type": "string", "minLength": 200, "maxLength": 2000 },
+        "wrappedPrivateKey": { "type": "string", "minLength": 500, "maxLength": 6000 },
+        "wrapIv": { "type": "string", "minLength": 12, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["salt", "verifier", "publicKeySpki", "wrappedPrivateKey", "wrapIv", "createdAt"]
+    },
+    "SettingsState": {
+      "title": "Settings State",
+      "description": "Publicly readable reveal flag and aggregate judge submission count.",
+      "type": "object",
+      "properties": {
+        "revealed": { "type": "boolean" },
+        "judgedCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["revealed", "judgedCount", "updatedAt"]
+    },
+    "StandingsPublic": {
+      "title": "Public Standings",
+      "description": "Computed overall candidate averages readable only when settings/state.revealed is true.",
+      "type": "object",
+      "properties": {
+        "revealed": { "type": "boolean" },
+        "judgedCount": { "type": "integer" },
+        "averages": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["revealed", "judgedCount", "averages", "updatedAt"]
+    },
+    "EncryptedBallot": {
+      "title": "Encrypted Judge Ballot",
+      "description": "End-to-end encrypted ballot per judge containing both a judge-password-encrypted copy and an organizer-public-key-encrypted copy. No plaintext scores are stored.",
+      "type": "object",
+      "properties": {
+        "judgeId": { "type": "string", "enum": ["judge1", "judge2", "judge3", "judge4"], "pattern": "^judge[1-4]$" },
+        "judgeName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "judgeCipher": { "type": "string", "maxLength": 8192 },
+        "judgeIv": { "type": "string", "maxLength": 64 },
+        "judgeSalt": { "type": "string", "maxLength": 64 },
+        "organizerCipher": { "type": "string", "minLength": 1, "maxLength": 8192 },
+        "organizerIv": { "type": "string", "minLength": 12, "maxLength": 64 },
+        "organizerWrappedKey": { "type": "string", "minLength": 100, "maxLength": 1024 },
+        "submittedCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "judgeId",
+        "judgeName",
+        "judgeCipher",
+        "judgeIv",
+        "judgeSalt",
+        "organizerCipher",
+        "organizerIv",
+        "organizerWrappedKey",
+        "submittedCount",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/organizer/config": {
+      "schema": { "$ref": "#/entities/OrganizerConfig" },
+      "description": "Create-once organizer password verifier and encryption keys."
+    },
+    "/settings/state": {
+      "schema": { "$ref": "#/entities/SettingsState" },
+      "description": "Public reveal toggle state."
+    },
+    "/standings/public": {
+      "schema": { "$ref": "#/entities/StandingsPublic" },
+      "description": "Published overall averages readable only when revealed."
+    },
+    "/scores/{judgeId}": {
+      "schema": { "$ref": "#/entities/EncryptedBallot" },
+      "description": "Encrypted ballots for judge1 through judge4."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "HOF–All Star Tabulation",
+  "description": "Live public pageant tabulation site for HOF–All Star, House of Floptropica 1st Edition. Visitors view current standings (hidden until revealed by the organizer), four judges sign in to submit scores, and the organizer controls score visibility in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

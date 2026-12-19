@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --hof-navy: #0b3a67;
+  --hof-blue: #124a82;
+  --hof-cell: #cfe2f3;
+  --hof-paper: #ffffff;
+  --hof-ink: #0f1c2b;
+  --hof-mute: #52627a;
+  --hof-line: #8fb0d1;
+  --hof-green: #d5e8d4;
+  --hof-green-ink: #164021;
+  --hof-red: #ebb5ac;
+  --hof-red-ink: #5c1c16;
+  --hof-gold: #ffd966;
+  --hof-gold-ink: #3a2c00;
+  --hof-page: #e9eef4;
+  --hof-warn: #9a3412;
+  --hof-surface-subtle: #f4f7fb;
+}
+
+.dark {
+  --hof-cell: #16314d;
+  --hof-paper: #122438;
+  --hof-ink: #e6eef7;
+  --hof-mute: #9fb2c8;
+  --hof-line: #2f5174;
+  --hof-green: #1f4a2e;
+  --hof-green-ink: #d5f2dd;
+  --hof-red: #5a2a26;
+  --hof-red-ink: #ffd7d1;
+  --hof-page: #0b141d;
+  --hof-warn: #f0a35e;
+  --hof-surface-subtle: #0e1e2f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--hof-page);
+  color: var(--hof-ink);
+  font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.hof-header-bg {
+  background: radial-gradient(ellipse at 70% 40%, #5a4a52 0%, #2a2a3a 35%, #0d0f1a 75%);
+}
+
+.font-score {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

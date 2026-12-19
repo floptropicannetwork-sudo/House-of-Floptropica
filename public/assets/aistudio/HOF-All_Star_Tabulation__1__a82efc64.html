@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HOF-All Star Tabulation</title>
+<meta name="claude:search" content="Pageant tabulation site for HOF-All Star, House of Floptropica 1st Edition. A homepage shows the current standing of candidates, hidden behind a 'score is not yet available' message until the organizer reveals it. Four judges log in with a name and password to enter their scores for each candidate.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap">
+<style>
+:root{--navy:#0b3a67;--blue:#124a82;--cell:#cfe2f3;--paper:#fff;--ink:#0f1c2b;--mute:#52627a;--line:#8fb0d1;--green:#d5e8d4;--red:#ebb5ac;--gold:#ffd966;--page:#e9eef4;--warn:#9a3412;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cell:#16314d;--paper:#122438;--ink:#e6eef7;--mute:#9fb2c8;--line:#2f5174;--green:#1f4a2e;--red:#5a2a26;--page:#0b141d;--warn:#f0a35e}}
+:root[data-theme="dark"]{--cell:#16314d;--paper:#122438;--ink:#e6eef7;--mute:#9fb2c8;--line:#2f5174;--green:#1f4a2e;--red:#5a2a26;--page:#0b141d;--warn:#f0a35e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:600 14px/1.4 "Montserrat",system-ui,sans-serif}
+header{background:radial-gradient(ellipse at 70% 40%,#5a4a52 0,#2a2a3a 35%,#0d0f1a 75%);color:#fff;text-align:center;padding:30px 16px 18px}
+header h1{margin:0;font-size:clamp(28px,6vw,50px);font-weight:700;letter-spacing:.04em}
+header p{margin:4px 0 14px;font-weight:800;letter-spacing:.08em;font-size:clamp(11px,2.2vw,16px)}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:1px solid #ffffff66}
+nav button[aria-current="page"]{background:var(--gold);color:#3a2c00;border-color:var(--gold)}
+main{max-width:980px;margin:0 auto;padding:18px 12px 50px}
+button{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;padding:9px 14px;border-radius:3px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bar{background:var(--navy);color:#fff;text-align:center;font-weight:800;font-size:clamp(16px,2.4vw,21px);padding:10px 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;background:var(--paper)}
+th{background:var(--blue);color:#fff;padding:7px 8px;font-size:13px;text-align:left}
+td{border-bottom:1px solid var(--line);padding:7px 8px}
+td.n{width:56px;text-align:center;font-weight:800;font-size:16px}
+td.sc{text-align:right;font-weight:800;white-space:nowrap}
+td.na{text-align:right;color:var(--mute);font-weight:600;font-style:italic}
+tr.g td{background:var(--green)}
+tr.r td{background:var(--red)}
+.note{color:var(--mute);font-weight:400;font-size:13px;margin:10px 0}
+.panel{background:var(--paper);border:1px solid var(--line);padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0}
+.legend span{padding:3px 9px}
+form{max-width:380px;margin:20px auto}
+label{display:block;margin:12px 0 4px}
+input.t{width:100%;padding:10px;font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:3px}
+input.s{width:110px;padding:6px;font:inherit;text-align:center;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:3px}
+input.s.bad{border-color:var(--warn)}
+.err{color:var(--warn);margin:10px 0}
+.ok{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>HOF–ALL STAR</h1><p>HOUSE OF FLOPTROPICA | 1ST EDITION</p>
+<nav><button id="nh" type="button">Home</button><button id="nj" type="button">Judges’ tabulation</button></nav>
+</header>
+<main id="app"></main>
+
+<script>
+(function(){
+var CANDS=[["Lily Vogue","New Bahamas"],["Reneini Rodriguez","Potaxiene"],["Choerry Choivussy","C.V.M"],["Rayaja Coochiecat","CupcakKia"],["Prince Dikkinia","Floptopia"],["Marky Schweighart","New Barbados"],["Jonacum Bailey","Arania"],["Amy Sosa","Potaxiene"],["Philip Hamilton","Floptokia"],["Milly CupcakKe","CupcakKia"],["Katniss Everclit","Jiafeia"],["Toni Fowler","CupcakKia"],["Yannah Lopez","Summeria"],["Lovely Peaches","New Barbados"],["Queen Deborah","Jiafeia"],["Elders Kingdom","CupcakKia"],["Angel La Ginia","New Barbados"],["Gilbert Beilschmidt","Jiafeia"]].map(function(c,i){return {id:"c"+i,n:c[0],r:c[1]}});
+var TOP=9;
+var JUDGES=[
+{id:"judge1",name:"Possilicka Boojainese",h:"e674b0cf70458f099422899d107eafd768ee1f5fd3cf684832f8b7a5a31a26e9"},
+{id:"judge2",name:"Misohorny Feiana",h:"3b277625284362a23590aada14399c833432047f18dbc6400ea7aba61566361a"},
+{id:"judge3",name:"Dill Dough",h:"c272123f21e8ec41b3862bcbda21a29c7c7c72b0ade0dcf01787deab40f16244"},
+{id:"judge4",name:"Galena",h:"939ed9835087b85f7274574a0628a0941600fccc85ac567284e2e0966a461ab5"}];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var app=$("app"),db=null,isAdmin=false,revealed=false,docs={},dbState="loading",view="home",me=null,mine=null,saveT=null;
+try{var sj=sessionStorage.getItem("hof-judge");if(sj)me=JSON.parse(sj)}catch(e){}
+
+function route(){view=(location.hash==="#judges")?"judges":"home";
+  $("nh").setAttribute("aria-current",view==="home"?"page":"false");$("nj").setAttribute("aria-current",view==="judges"?"page":"false");
+  view==="home"?renderHome():renderJudges()}
+$("nh").onclick=function(){location.hash="home"};$("nj").onclick=function(){location.hash="judges"};
+window.addEventListener("hashchange",route);
+
+function standings(){
+  var rows=CANDS.map(function(c){
+    var v=[];Object.keys(docs).forEach(function(k){var s=docs[k]&&docs[k].scores&&docs[k].scores[c.id];if(typeof s==="number"&&isFinite(s))v.push(s)});
+    return {c:c,k:v.length,o:v.length?v.reduce(function(a,b){return a+b},0)/v.length:null};
+  });
+  var judged=Object.keys(docs).filter(function(k){return docs[k]&&docs[k].scores&&Object.keys(docs[k].scores).length}).length;
+  return {rows:rows,judged:judged};
+}
+function f2(v){return (Math.round(v*100)/100).toFixed(2)}
+
+function renderHome(){
+  if(view!=="home")return;
+  var st=standings(),show=revealed||isAdmin&&false,rows=st.rows.slice();
+  var showReal=revealed;
+  var h='<div class="bar">CURRENT STANDING</div>';
+  if(dbState==="none")h+='<p class="err">Live scores aren’t available. Open this page while signed in to Claude.</p>';
+  if(isAdmin){
+    h+='<div class="panel row"><div><strong>Organizer controls</strong><div class="note" style="margin:2px 0 0">'+st.judged+' of '+JUDGES.length+' judges have entered scores. Scores are currently <strong>'+(revealed?'visible to everyone':'hidden from visitors')+'</strong>.'+(revealed?'':' You can still see them below.')+'</div></div><button id="tog" type="button">'+(revealed?'Hide scores':'Show scores')+'</button></div>';
+  }
+  var seeScores=revealed||isAdmin;
+  if(seeScores){rows.sort(function(a,b){if(a.o===null&&b.o===null)return 0;if(a.o===null)return 1;if(b.o===null)return -1;return Math.round(b.o*100)-Math.round(a.o*100)})}
+  h+='<div class="scroll"><table><thead><tr><th>Rank</th><th>Candidate</th><th>Representing</th><th style="text-align:right">Overall score</th></tr></thead><tbody>';
+  rows.forEach(function(x,i){
+    var cls=showReal&&x.o!==null?(i<TOP?"g":"r"):"";
+    h+='<tr class="'+cls+'"><td class="n">'+(seeScores&&x.o!==null?i+1:"–")+'</td><td>'+esc(x.c.n)+'</td><td>'+esc(x.c.r)+'</td>';
+    if(seeScores&&x.o!==null)h+='<td class="sc">'+f2(x.o)+(isAdmin&&!revealed?' <span class="ok">(hidden)</span>':'')+'</td>';
+    else h+='<td class="na">Score is not yet available</td>';
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  if(showReal)h+='<div class="legend"><span style="background:var(--green)">Green = top '+TOP+'</span><span style="background:var(--red)">Red = unplaced</span></div><p class="note">Overall score is the average of the scores given by the judges.</p>';
+  app.innerHTML=h;
+  var t=$("tog");if(t)t.onclick=function(){
+    t.disabled=true;
+    db.doc("settings/state").set({revealed:!revealed}).catch(function(){}).then(function(){t.disabled=false});
+  };
+}
+
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
+
+function renderJudges(){
+  if(view!=="judges")return;
+  if(!me){
+    app.innerHTML='<div class="bar">JUDGES’ TABULATION</div><form id="lf"><p class="note">Log in to enter your scores.</p><label for="ln">Name</label><input class="t" id="ln" autocomplete="off"><label for="lp">Password</label><input class="t" id="lp" type="password" autocomplete="off"><div id="le" class="err" role="alert"></div><button type="submit">Log in</button></form>';
+    $("lf").onsubmit=async function(e){
+      e.preventDefault();
+      var n=$("ln").value.trim().toLowerCase(),p=$("lp").value,j=JUDGES.filter(function(x){return x.name.toLowerCase()===n})[0],ok=false;
+      try{ok=!!j&&(await sha(p))===j.h}catch(x){$("le").textContent="Login isn’t supported in this browser.";return}
+      if(!ok){$("le").textContent="Name or password is incorrect.";return}
+      me={id:j.id,name:j.name};try{sessionStorage.setItem("hof-judge",JSON.stringify(me))}catch(x){}
+      mine=null;renderJudges();
+    };
+    return;
+  }
+  var h='<div class="bar">JUDGES’ TABULATION</div><div class="panel row"><div>Logged in as <strong>'+esc(me.name)+'</strong><div id="ss" class="note" style="margin:2px 0 0" role="status" aria-live="polite"></div></div><button class="alt" id="lo" type="button">Log out</button></div>';
+  h+='<p class="note">Enter a score from 0 to 100 for each candidate. Decimals are fine. Scores save automatically.</p><div class="scroll"><table><thead><tr><th>Candidate</th><th>Representing</th><th style="text-align:right">Your score</th></tr></thead><tbody>';
+  CANDS.forEach(function(c){h+='<tr><td>'+esc(c.n)+'</td><td>'+esc(c.r)+'</td><td style="text-align:right"><input class="s" inputmode="decimal" data-c="'+c.id+'" aria-label="Score for '+esc(c.n)+'" disabled></td></tr>'});
+  h+='</tbody></table></div>';
+  app.innerHTML=h;
+  $("lo").onclick=function(){me=null;mine=null;try{sessionStorage.removeItem("hof-judge")}catch(e){}renderJudges()};
+  var ss=$("ss");
+  if(!db){ss.textContent="Saving isn’t available. Open this page while signed in to Claude.";return}
+  ss.textContent="Loading your scores…";
+  db.doc("scores/"+me.id).get().then(function(s){
+    mine=(s.exists&&s.data().scores)?Object.assign({},s.data().scores):{};
+    app.querySelectorAll("input.s").forEach(function(i){var v=mine[i.dataset.c];i.value=(typeof v==="number")?v:"";i.disabled=false});
+    ss.textContent="Ready.";
+  }).catch(function(){ss.textContent="Couldn’t load your scores. Reload the page and try again."});
+}
+app.addEventListener("input",function(e){
+  var i=e.target;if(!i.dataset||!i.dataset.c||!mine)return;
+  var raw=i.value.trim().replace(",","."),v=parseFloat(raw);
+  if(raw===""){delete mine[i.dataset.c];i.classList.remove("bad")}
+  else if(isNaN(v)||v<0||v>100){i.classList.add("bad");return}
+  else{mine[i.dataset.c]=v;i.classList.remove("bad")}
+  $("ss").textContent="Saving…";clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    db.doc("scores/"+me.id).set({judge:me.name,scores:mine}).then(function(){$("ss").textContent="Saved."}).catch(function(){
+      $("ss").textContent="Couldn’t save. Your Claude account may need Contributor access. Ask the organizer.";
+    });
+  },600);
+});
+
+route();
+(async function(){
+  try{
+    db=await claude.use("db");
+    var user=await claude.use("user");
+    try{isAdmin=!!(user&&await user.canEdit())}catch(e){}
+    if(!db){dbState="none";route();return}
+    dbState="ok";
+    db.doc("settings/state").onSnapshot(function(s){revealed=!!(s.exists&&s.data().revealed);if(view==="home")renderHome()},function(){});
+    db.collection("scores").onSnapshot(function(q){
+      docs={};q.docs.forEach(function(d){docs[d.id]=d.data()});if(view==="home")renderHome();
+    },function(){});
+    route();
+  }catch(e){dbState="none";route()}
+})();
+})();
+</script>
+</body>
+</html>
